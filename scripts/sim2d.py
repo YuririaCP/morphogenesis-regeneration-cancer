@@ -3,15 +3,21 @@
 Cortés-Poza, "Morphogenesis, Regeneration, and Cancer-Like Autonomy in a
 Common Bioelectric Dynamical System"
 
-Three protocols on a 20×20 grid:
-  (A) Target convergence – random IC, G_ij=0 → prescribed pattern
-  (B) Pattern recovery – morphostatic state → left half scrambled → pattern restored
-  (C) Cancer-like autonomy – morphostatic state → local G loss → local alternative state
+Three protocols on a 20×20 grid with a prescribed identity field IDENT:
+  (A) Target convergence: random initial data → prescribed pattern (alpha = 1.2)
+  (B) Pattern recovery: identity pattern plus small noise, relaxed to t = 200 →
+      V and m of the left half scrambled → pattern restored (alpha = 1.2)
+  (C) Cancer-like autonomy: identity pattern plus small noise, relaxed to t = 200 →
+      conductances on the edges of an 8×8 patch set to 0.015 and held fixed,
+      patch voltages inverted → local alternative state (alpha = 0.30)
 
 ODE system (per cell i, neighbours j ∈ N(i)):
-  C  V̇_i  = −f(V_i) + α(φ(m_i)−V_i) + Σ_j G_ij(V_j−V_i)
-  τ_G Ġ_ij = σ(V_i)σ(V_j)(1+γ m_i m_j) − λ_G G_ij
-  τ_m ṁ_i  = −λ_m m_i + σ_h(V_i) + κ Σ_j G_ij(m_j−m_i)
+  C  V̇_i    = −f(V_i) + alpha (phi_2D(IDENT_i) − V_i) + Σ_j G_ij (V_j − V_i)
+  τ_G Ġ_ij  = σ(V_i) σ(V_j) (1 + γ m_i m_j) − λ_G G_ij
+  τ_m ṁ_i   = λ_m (σ_h(V_i) − m_i) + κ Σ_j G_ij (m_j − m_i)
+
+phi_2D(I) = V_− + (V_+ − V_−) I is the linear endpoint map; the memory m evolves
+but does not feed back on V in these runs.
 
 f(V) = a V(V+L)(V−L)   [note: isolated cell eq. is C dV/dt = −f(V)]
 """
@@ -189,14 +195,14 @@ def extract(sol, t_idx):
     m = y[NC+NPAIRS:].reshape(N, N)
     return V, m
 
-# ── Protocol A: Morphogenesis ────────────────────────────────────────────────
-print("Protocol A: Morphogenesis …")
+# ── Protocol A: Target convergence ────────────────────────────────────────────────
+print("Protocol A: Target convergence …")
 y0_A  = random_IC(seed=7)
 tA    = np.linspace(0, 500, 300)
 solA  = solve(y0_A, (0, 500), tA)
 
-# ── Protocol B: Regeneration ─────────────────────────────────────────────────
-print("Protocol B: Regeneration …")
+# ── Protocol B: Pattern recovery ─────────────────────────────────────────────────
+print("Protocol B: Pattern recovery …")
 # Start from morphostatic IC, ablate left half at t=200, run to t=600
 y0_B  = morphostatic_IC()
 tB1   = np.linspace(0, 200, 100)
