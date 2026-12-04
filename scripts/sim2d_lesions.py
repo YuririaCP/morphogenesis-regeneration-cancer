@@ -158,77 +158,39 @@ def snap_at(sol_rec, t_abs, T_start, T_end):
     idx = np.argmin(np.abs(t_arr - t_abs))
     return sol_rec.y[:, idx]
 
-fig = plt.figure(figsize=(14, 9))
-gs  = gridspec.GridSpec(3, 5, hspace=0.48, wspace=0.18,
-                        left=0.10, right=0.95, top=0.90, bottom=0.06)
+import matplotlib as mpl
+mpl.rcParams.update({'font.size': 6.5, 'axes.titlesize': 6.5, 'axes.labelsize': 6.5,
+                     'xtick.labelsize': 6, 'ytick.labelsize': 6, 'legend.fontsize': 6})
 
-# Row label y-centres computed from GridSpec geometry:
-# total height = 0.90-0.06 = 0.84; 3 rows with hspace=0.48
-# h = 0.84 / (3 + 2*0.48) ≈ 0.2105; gap = 0.48*h ≈ 0.1010
-_h   = (0.90 - 0.06) / (3 + 2*0.48)
-_gap = 0.48 * _h
-_row_centers = [0.90 - _h*(k+0.5) - _gap*k for k in range(3)]
-
-col_titles = ['Pre-perturbation\n$t=200$',
-              'Post-perturbation\n$t=200+\epsilon$',
-              'Mid-recovery\n$t=350$',
-              'Recovered\n$t=600$',
-              'Memory $m_i$\n$t=600$']
-
-for col, ttl in enumerate(col_titles):
-    fig.text(0.115 + col*0.171, 0.935, ttl,
-             ha='center', fontsize=8.5, va='top', color='#333333')
-
+fig, axes = plt.subplots(3, 5, figsize=(7.0, 3.6), constrained_layout=True)
+fig.set_constrained_layout_pads(w_pad=0.02, h_pad=0.03, wspace=0.03, hspace=0.04)
+col_titles = ['before, $t=200$', 'after, $t=200$', 'mid-recovery, $t=350$', 'recovered, $t=600$', 'memory $m_i$, $t=600$']
+row_labels = ['Square', 'Band', 'Two foci']
 for row, (key, lesion_cells) in enumerate(LESIONS.items()):
     y_att_snap, y_abl, sol_rec = results[key]
-    snaps_V = [
-        y_att_snap,
-        y_abl,
-        snap_at(sol_rec, 350, T_PRE, T_PRE+T_ABL),
-        snap_at(sol_rec, 600, T_PRE, T_PRE+T_ABL),
-    ]
-
-    # row label via fig.text so it never reaches the column-title row
-    fig.text(0.005, _row_centers[row], LESION_LABELS[key],
-             rotation=90, ha='center', va='center', fontsize=8.2,
-             color='#333333')
-
-    # lesion mask for contour overlay
+    snaps_V = [y_att_snap, y_abl,
+               snap_at(sol_rec, 350, T_PRE, T_PRE+T_ABL),
+               snap_at(sol_rec, 600, T_PRE, T_PRE+T_ABL)]
     lmask = np.zeros((N, N))
     for idx in lesion_cells:
         r, c = divmod(int(idx), N); lmask[r, c] = 1.0
-
     for col in range(4):
-        ax = fig.add_subplot(gs[row, col])
+        ax = axes[row, col]
         V = snaps_V[col][:NC].reshape(N, N)
-        im = ax.imshow(V, cmap=CMAP_V, vmin=Vm, vmax=Vp,
-                       origin='upper', interpolation='nearest')
+        imV = ax.imshow(V, cmap=CMAP_V, vmin=Vm, vmax=Vp, origin='upper', interpolation='nearest')
         if col <= 2:
-            ax.contour(lmask, levels=[0.5], colors='gold', linewidths=1.0)
+            ax.contour(lmask, levels=[0.5], colors='gold', linewidths=0.8)
         ax.set_xticks([]); ax.set_yticks([])
-
-    # memory m at t=600
-    ax_m = fig.add_subplot(gs[row, 4])
+        if row == 0: ax.set_title(col_titles[col], pad=2)
     m_final = snap_at(sol_rec, 600, T_PRE, T_PRE+T_ABL)[NC+NPAIRS:].reshape(N, N)
-    im_m = ax_m.imshow(m_final, cmap='viridis', vmin=0, vmax=1,
-                        origin='upper', interpolation='nearest')
-    ax_m.set_xticks([]); ax_m.set_yticks([])
-    if row == 0:
-        plt.colorbar(im_m, ax=ax_m, shrink=0.85, pad=0.04,
-                     label='$m_i$').ax.tick_params(labelsize=7)
+    imM = axes[row, 4].imshow(m_final, cmap='viridis', vmin=0, vmax=1, origin='upper', interpolation='nearest')
+    axes[row, 4].set_xticks([]); axes[row, 4].set_yticks([])
+    if row == 0: axes[row, 4].set_title(col_titles[4], pad=2)
+    axes[row, 0].set_ylabel(row_labels[row], fontweight='bold')
+cbV = fig.colorbar(imV, ax=axes[:, :4], shrink=0.9, pad=0.01, aspect=30); cbV.set_label(r'$V_i$'); cbV.ax.tick_params(labelsize=5.5)
+cbM = fig.colorbar(imM, ax=axes[:, 4], shrink=0.9, pad=0.04, aspect=30); cbM.set_label(r'$m_i$'); cbM.ax.tick_params(labelsize=5.5)
 
-# shared V colourbar
-cax = fig.add_axes([0.955, 0.08, 0.013, 0.80])
-sm  = plt.cm.ScalarMappable(cmap=CMAP_V, norm=plt.Normalize(Vm, Vp))
-cb  = fig.colorbar(sm, cax=cax)
-cb.set_label(r'$V_i$', fontsize=9); cb.ax.tick_params(labelsize=7)
-
-fig.suptitle(
-    r'2D recovery from three structured-perturbation geometries  '
-    r'($\alpha=1.2>\alpha_c^*$, $N=20\times20$)',
-    fontsize=10, y=0.995, style='italic', color='#333333')
-
-outpath = 'figs/fig_2d_lesions.pdf'
+outpath = '../figs/fig_2d_lesions.pdf'
 fig.savefig(outpath, dpi=180, bbox_inches='tight')
 plt.close(fig)
 print(f'\nSaved: {outpath}')

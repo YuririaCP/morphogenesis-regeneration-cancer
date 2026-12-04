@@ -2,19 +2,15 @@
 sim2d_pattern.py
 Yuriria Cortés-Poza
 ===================
-2D morphogenesis with a complex (non-stripe) morphological identity.
+2D target convergence for complex (non-stripe) prescribed identity fields.
 
 Disc identity:  cells within radius R=7 of the grid centre target V_+;
                 peripheral cells target V_-.
+Checkerboard:   V_+ in the top-left and bottom-right quadrants.
 
-This demonstrates that the model supports arbitrary spatial patterns
-imposed by the identity field IDENT, not just stripe morphologies.
-
-The figure shows:
-  Row 0 – Identity pattern (target map phi(IDENT))
-  Row 1 – Morphogenesis from random IC: snapshots at t=0,100,250,500
-  Row 2 – Comparison: stripe attractor (left) vs disc attractor (right)
-           with their respective memory fields m_i
+The figure shows, for the disc and the checkerboard: the target
+phi_2D(IDENT), voltage snapshots at t=0,100,250,500 from random initial data,
+and the memory field m_i at t=500.
 
 Output: figs/fig_2d_pattern.pdf
 """
@@ -105,11 +101,11 @@ def run_morph(ident, seed, T=T_MORPH, n_eval=300):
     return sol, t_eval
 
 # ─── Run simulations ─────────────────────────────────────────────────────────
-print('Disc morphogenesis ...')
+print('Disc target convergence ...')
 sol_disc, t_disc   = run_morph(IDENT_DISC, seed=7)
-print('Stripe morphogenesis ...')
+print('Stripe target convergence ...')
 sol_stripe, t_str  = run_morph(IDENT_STRIPE, seed=7)
-print('Quadrant morphogenesis ...')
+print('Quadrant target convergence ...')
 sol_quad, t_quad   = run_morph(IDENT_QUAD, seed=7)
 
 def extract(sol, t_arr, t_target):
@@ -121,74 +117,26 @@ SNAP_T = [0, 100, 250, 500]
 CMAP_V = 'RdBu_r'; CMAP_M = 'viridis'
 
 # ─── Figure ──────────────────────────────────────────────────────────────────
-fig = plt.figure(figsize=(14, 10))
-gs  = gridspec.GridSpec(3, 5, hspace=0.50, wspace=0.22,
-                        left=0.07, right=0.97, top=0.94, bottom=0.05)
+import matplotlib as mpl
+mpl.rcParams.update({'font.size': 6.5, 'axes.titlesize': 6.5, 'axes.labelsize': 6.5,
+                     'xtick.labelsize': 6, 'ytick.labelsize': 6, 'legend.fontsize': 6})
 
-def show_V(ax, V, title='', cbar=False):
-    im = ax.imshow(V, cmap=CMAP_V, vmin=Vm, vmax=Vp,
-                   origin='upper', interpolation='nearest')
-    ax.set_title(title, fontsize=8.5, pad=2)
-    ax.set_xticks([]); ax.set_yticks([])
-    if cbar:
-        cb = plt.colorbar(im, ax=ax, shrink=0.82, pad=0.04)
-        cb.ax.tick_params(labelsize=7)
-    return im
-
-def show_m(ax, m, title='', cbar=False):
-    im = ax.imshow(m, cmap=CMAP_M, vmin=0, vmax=1,
-                   origin='upper', interpolation='nearest')
-    ax.set_title(title, fontsize=8.5, pad=2)
-    ax.set_xticks([]); ax.set_yticks([])
-    if cbar:
-        cb = plt.colorbar(im, ax=ax, shrink=0.82, pad=0.04)
-        cb.ax.tick_params(labelsize=7)
-    return im
-
-# ── Row 0: identity patterns (targets) ───────────────────────────────────────
-for col, (ident, label) in enumerate([
-        (IDENT_STRIPE, 'Stripe\n(left $V_+$, right $V_-$)'),
-        (IDENT_DISC,   'Disc\n(centre $V_+$, edge $V_-$)'),
-        (IDENT_QUAD,   'Checkerboard\n($V_+$ diagonal)'),
-]):
-    ax = fig.add_subplot(gs[0, col])
-    im = ax.imshow(phi(ident).reshape(N,N), cmap=CMAP_V, vmin=Vm, vmax=Vp,
-                   origin='upper', interpolation='nearest')
-    ax.set_title(label, fontsize=8.5, pad=3)
-    ax.set_xticks([]); ax.set_yticks([])
-    if col == 0:
-        ax.set_ylabel('Identity\n' + r'$\phi(\mathrm{IDENT})$', fontsize=8.5)
-    if col == 2:
-        plt.colorbar(im, ax=ax, shrink=0.82, pad=0.04,
-                     label=r'$\phi$').ax.tick_params(labelsize=7)
-
-fig.add_subplot(gs[0, 3]).axis('off')   # placeholder
-fig.add_subplot(gs[0, 4]).axis('off')
-
-# ── Row 1: Disc morphogenesis snapshots ──────────────────────────────────────
-for col, t_snap in enumerate(SNAP_T):
-    V_snap, _ = extract(sol_disc, t_disc, t_snap)
-    ax = fig.add_subplot(gs[1, col])
-    show_V(ax, V_snap, f'$t={t_snap}$', cbar=(col==3))
-    if col == 0:
-        ax.set_ylabel('Disc morphogenesis\n$V_i$', fontsize=8.5)
-
-# memory at convergence
-_, m_disc = extract(sol_disc, t_disc, 500)
-ax = fig.add_subplot(gs[1, 4])
-show_m(ax, m_disc, '$t=500$, memory $m_i$', cbar=True)
-
-# ── Row 2: Quadrant morphogenesis snapshots ───────────────────────────────────
-for col, t_snap in enumerate(SNAP_T):
-    V_snap, _ = extract(sol_quad, t_quad, t_snap)
-    ax = fig.add_subplot(gs[2, col])
-    show_V(ax, V_snap, f'$t={t_snap}$', cbar=(col==3))
-    if col == 0:
-        ax.set_ylabel('Checkerboard morphogenesis\n$V_i$', fontsize=8.5)
-
-_, m_quad = extract(sol_quad, t_quad, 500)
-ax = fig.add_subplot(gs[2, 4])
-show_m(ax, m_quad, '$t=500$, memory $m_i$', cbar=True)
+fig, axes = plt.subplots(2, 6, figsize=(7.0, 2.5), constrained_layout=True)
+fig.set_constrained_layout_pads(w_pad=0.02, h_pad=0.03, wspace=0.03, hspace=0.04)
+def _show(ax, data, cmap, vmin, vmax, title=''):
+    im = ax.imshow(data, cmap=cmap, vmin=vmin, vmax=vmax, origin='upper', interpolation='nearest')
+    ax.set_xticks([]); ax.set_yticks([]); ax.set_title(title, pad=2); return im
+for row, (name, ident, sol, t_arr) in enumerate([('Disc', IDENT_DISC, sol_disc, t_disc),
+                                                  ('Checkerboard', IDENT_QUAD, sol_quad, t_quad)]):
+    imV = _show(axes[row, 0], phi(ident).reshape(N, N), CMAP_V, Vm, Vp, 'target $\\varphi_{\\rm 2D}$' if row == 0 else '')
+    for col, t_snap in enumerate(SNAP_T):
+        V_snap, _ = extract(sol, t_arr, t_snap)
+        _show(axes[row, col+1], V_snap, CMAP_V, Vm, Vp, f'$t={t_snap}$' if row == 0 else '')
+    _, m_end = extract(sol, t_arr, 500)
+    imM = _show(axes[row, 5], m_end, CMAP_M, 0, 1, 'memory $m_i$, $t=500$' if row == 0 else '')
+    axes[row, 0].set_ylabel(name, fontweight='bold')
+cbV = fig.colorbar(imV, ax=axes[:, :5], shrink=0.9, pad=0.01, aspect=25); cbV.set_label(r'$V_i$'); cbV.ax.tick_params(labelsize=5.5)
+cbM = fig.colorbar(imM, ax=axes[:, 5], shrink=0.9, pad=0.04, aspect=25); cbM.set_label(r'$m_i$'); cbM.ax.tick_params(labelsize=5.5)
 
 # ── Coherence stats ───────────────────────────────────────────────────────────
 for name, sol, t_arr, ident in [
@@ -200,12 +148,7 @@ for name, sol, t_arr, ident in [
     coh = np.sum((V_fin > 0) == (phi_fin > 0)) / NC
     print(f'  {name}: coherence = {coh:.3f}')
 
-fig.suptitle(
-    r'2D morphogenesis with complex identity patterns  '
-    r'($\alpha=1.2>\alpha_c^*$, random initial condition)',
-    fontsize=10, y=0.997, style='italic', color='#333333')
-
-outpath = 'figs/fig_2d_pattern.pdf'
+outpath = '../figs/fig_2d_pattern.pdf'
 fig.savefig(outpath, dpi=180, bbox_inches='tight')
 plt.close(fig)
 print(f'Saved: {outpath}')

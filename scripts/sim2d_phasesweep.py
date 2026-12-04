@@ -101,7 +101,7 @@ for i, alpha in enumerate(alpha_vals):
 print(f'\nCoherence range: [{COH.min():.3f}, {COH.max():.3f}]')
 
 # ─── Figure ──────────────────────────────────────────────────────────────────
-fig = plt.figure(figsize=(11, 4.5))
+fig = plt.figure(figsize=(5.60, 2.29))
 outer = gridspec.GridSpec(1, 2, width_ratios=[1.4, 1.0], wspace=0.38,
                           left=0.08, right=0.97, bottom=0.14, top=0.88)
 
@@ -111,33 +111,32 @@ cmap_sweep = plt.cm.RdYlGn
 im = ax.pcolormesh(G_vals, alpha_vals, COH,
                    cmap=cmap_sweep, vmin=0.5, vmax=1.0, shading='auto')
 cb = plt.colorbar(im, ax=ax, pad=0.02, fraction=0.046)
-cb.set_label(r'Coherence $\mathcal{C}$', fontsize=9)
-cb.ax.tick_params(labelsize=7)
+cb.set_label(r'Coherence $\mathcal{C}$', fontsize=6.5)
+cb.ax.tick_params(labelsize=5.2)
 
 # Analytic phase boundary G + alpha = alpha_c*
 G_line = np.linspace(0, alpha_c_star, 200)
 ax.plot(G_line, alpha_c_star - G_line, 'k--', lw=2.0,
-        label=r'$\bar{G}+\alpha = \alpha_c^*$  (single-cell reference threshold)')
+        label=r'$\bar{G}+\alpha = \alpha_c^*$')
 
 # Contour at C=0.80 from simulation
 try:
     cs = ax.contour(G_vals, alpha_vals, COH, levels=[0.80],
                     colors=['navy'], linestyles=['-.'], linewidths=[1.5])
-    ax.clabel(cs, fmt=r'$\mathcal{C}=0.80$', fontsize=7.5)
+    ax.clabel(cs, fmt=r'$\mathcal{C}=0.80$', fontsize=5.4)
 except Exception:
     pass
 
-ax.set_xlabel(r'Fixed coupling $\bar{G}$ (per-pair)', fontsize=10)
-ax.set_ylabel(r'Error-correction strength $\alpha$', fontsize=10)
-ax.set_title(r'2D coherence phase diagram', fontsize=10, pad=5)
-ax.legend(fontsize=8.5, loc='upper right', framealpha=0.88)
-ax.tick_params(labelsize=8)
+ax.set_xlabel(r'Fixed coupling $\bar{G}$ (per-pair)', fontsize=7.2)
+ax.set_ylabel(r'Error-correction strength $\alpha$', fontsize=7.2)
+ax.set_title(r'2D coherence phase diagram', fontsize=7.2, pad=5)
+ax.legend(fontsize=6.0, loc='upper right', framealpha=0.9)
+ax.tick_params(labelsize=6.0)
 ax.text(alpha_c_star*0.12, alpha_c_star*0.08,
-        r'Fragmented / target disagreement', fontsize=8, color='white', va='bottom',
+        r'Fragmented / target disagreement', fontsize=5.8, color='white', va='bottom',
         bbox=dict(boxstyle='round,pad=0.18', facecolor='#8b0000',
                   edgecolor='none', alpha=0.85))
-ax.text(alpha_c_star*0.10, alpha_vals[-1]*0.92,
-        r'Morphostasis', fontsize=8, color='darkgreen', va='top')
+ax.text(0.55, 0.80, r'Morphostasis', fontsize=6.5, color='white', va='top')
 
 # ── Right: representative V fields at 4 corners ───────────────────────────────
 corners = [
@@ -165,14 +164,9 @@ for idx, (ai, gj, label) in enumerate(corners):
     ax_c.set_xticks([]); ax_c.set_yticks([])
     coh_c = coherence(sol_c.y[:, -1])
     ax_c.set_title(f'{label}\n$\\mathcal{{C}}={coh_c:.2f}$',
-                   fontsize=7, pad=2)
+                   fontsize=5.6, pad=2)
 
-fig.suptitle(
-    r'2D phase sweep: coherence $\mathcal{C}(\bar G, \alpha)$ vs single-cell reference threshold '
-    r'$\bar G + \alpha = \alpha_c^* = 0.5625$',
-    fontsize=9.5, y=1.03, style='italic', color='#333333')
-
-outpath = 'figs/fig_2d_phasesweep.pdf'
+outpath = '../figs/fig_2d_phasesweep.pdf'
 fig.savefig(outpath, dpi=180, bbox_inches='tight')
 plt.close(fig)
 print(f'Saved: {outpath}')

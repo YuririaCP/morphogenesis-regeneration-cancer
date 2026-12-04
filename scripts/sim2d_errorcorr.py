@@ -139,70 +139,36 @@ omega_mask = np.zeros((N, N))
 for idx in OMEGA:
     r, c = divmod(int(idx), N); omega_mask[r, c] = 1.0
 
-fig = plt.figure(figsize=(12.5, 6.8))
-gs  = gridspec.GridSpec(3, 4, height_ratios=[1, 1, 0.88],
-                        hspace=0.50, wspace=0.16,
-                        left=0.07, right=0.94, top=0.92, bottom=0.09)
+import matplotlib as mpl
+mpl.rcParams.update({'font.size': 6.5, 'axes.titlesize': 6.5, 'axes.labelsize': 6.5,
+                     'xtick.labelsize': 6, 'ytick.labelsize': 6, 'legend.fontsize': 6})
 
-def show_snap(ax, y_vec, t_label, ylabel=None):
-    V  = y_vec[:NC].reshape(N, N)
-    im = ax.imshow(V, cmap=CMAP_V, vmin=Vm, vmax=Vp,
-                   origin='upper', interpolation='nearest')
-    ax.contour(omega_mask, levels=[0.5], colors='gold', linewidths=1.1)
-    ax.set_title(f'$t = {t_label}$', fontsize=8.5, pad=2)
-    ax.set_xticks([]); ax.set_yticks([])
-    if ylabel:
-        ax.set_ylabel(ylabel, fontsize=9)
-    return im
-
-for col, (si, st) in enumerate(zip(SNAP_IDX, SNAP_T)):
-    ax = fig.add_subplot(gs[0, col])
-    lbl = rf'(a)  $\alpha={ALPHA_A}$: corrects' if col == 0 else None
-    show_snap(ax, solA.y[:, si], st, lbl)
-
-for col, (si, st) in enumerate(zip(SNAP_IDX, SNAP_T)):
-    ax = fig.add_subplot(gs[1, col])
-    lbl = rf'(b)  $\alpha={ALPHA_B}$: trapped' if col == 0 else None
-    show_snap(ax, solB.y[:, si], st, lbl)
-
-# shared colourbar
-cax = fig.add_axes([0.955, 0.42, 0.013, 0.47])
-sm  = plt.cm.ScalarMappable(cmap=CMAP_V, norm=plt.Normalize(Vm, Vp))
-cb  = fig.colorbar(sm, cax=cax); cb.set_label(r'$V_i$', fontsize=9)
-cb.ax.tick_params(labelsize=7)
-
-# E_Omega panel
-ax_E = fig.add_subplot(gs[2, :])
-ax_E.plot(t_post, E_A, color='#1a6faf', lw=2.2,
-          label=(rf'$\alpha={ALPHA_A}$ : correction succeeds '
-                 r'($E_\Omega \to 0$)'))
-ax_E.plot(t_post, E_B, color='#cc2222', lw=2.2, ls='--',
-          label=(rf'$\alpha={ALPHA_B}$ : trapped in inverted state '
-                 r'($E_\Omega$ persists)'))
-ax_E.axhline(0, color='gray', lw=0.7, ls=':')
-ax_E.set_xlabel('Time since perturbation', fontsize=10)
-ax_E.set_ylabel(
-    r'$E_\Omega(t)=\frac{1}{|\Omega|}\sum_{i\in\Omega}|V_i-V_i^*|$',
-    fontsize=9.5)
-ax_E.set_title(r'Error relative to morphostatic reference $V^*$',
-               fontsize=9.5, pad=3)
-ax_E.legend(fontsize=8.5, loc='center right', framealpha=0.88)
+fig = plt.figure(figsize=(5.6, 3.3), constrained_layout=True)
+sub = fig.add_gridspec(3, 1, height_ratios=[1, 1, 0.95])
+top = sub[0:2].subgridspec(2, 4, wspace=0.03, hspace=0.05)
+axs = [[fig.add_subplot(top[r, c]) for c in range(4)] for r in range(2)]
+for r, (sol, lab) in enumerate([(solA, rf'(a) $\alpha={ALPHA_A}$'), (solB, rf'(b) $\alpha={ALPHA_B}$')]):
+    for c, (si, st) in enumerate(zip(SNAP_IDX, SNAP_T)):
+        ax = axs[r][c]
+        V = sol.y[:NC, si].reshape(N, N)
+        im = ax.imshow(V, cmap=CMAP_V, vmin=Vm, vmax=Vp, origin='upper', interpolation='nearest')
+        ax.contour(omega_mask, levels=[0.5], colors='gold', linewidths=0.8)
+        ax.set_xticks([]); ax.set_yticks([])
+        if r == 0: ax.set_title(f'$t={st}$', pad=2)
+    axs[r][0].set_ylabel(lab, fontweight='bold')
+cb = fig.colorbar(im, ax=[a for row in axs for a in row], shrink=0.9, pad=0.01, aspect=25); cb.set_label(r'$V_i$'); cb.ax.tick_params(labelsize=5.5)
+ax_E = fig.add_subplot(sub[2])
+ax_E.plot(t_post, E_A, color='#1a6faf', lw=1.6, label=rf'$\alpha={ALPHA_A}$: corrects')
+ax_E.plot(t_post, E_B, color='#cc2222', lw=1.6, ls='--', label=rf'$\alpha={ALPHA_B}$: trapped')
+ax_E.set_xlabel('time since perturbation')
+ax_E.set_ylabel(r'$E_\Omega(t)$')
+ax_E.legend(loc='center right', framealpha=0.9)
 ax_E.set_xlim(0, T_POST); ax_E.set_ylim(bottom=0)
 ax_E.spines['top'].set_visible(False); ax_E.spines['right'].set_visible(False)
-ax_E.tick_params(labelsize=8)
-ax_E.annotate(
-    rf'$\alpha_c^* = {alpha_c_star:.4f}$  (monostability threshold)',
-    xy=(0.50, 0.90), xycoords='axes fraction', fontsize=8,
-    color='#555555', ha='center',
-    bbox=dict(boxstyle='round,pad=0.25', facecolor='white',
-              edgecolor='lightgray', alpha=0.90))
+t_half = t_post[np.argmax(E_A < 0.1)]
+print(f'  E_A first below 0.1 at t = {t_half:.1f}')
 
-fig.suptitle(
-    r'2D active error correction: $\Omega$ = 6$\times$6 patch, '
-    r'$G_\Omega \!=\! 0$ and $V_\Omega$ inverted at $t=0$',
-    fontsize=9.5, y=0.975, style='italic', color='#333333')
-
-outpath = 'figs/fig_2d_errorcorr.pdf'
+outpath = '../figs/fig_2d_errorcorr.pdf'
 fig.savefig(outpath, dpi=180, bbox_inches='tight')
 plt.close(fig)
 print(f'Saved: {outpath}')
