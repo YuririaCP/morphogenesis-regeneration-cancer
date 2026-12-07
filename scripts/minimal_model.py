@@ -729,7 +729,7 @@ def fig_phase_diagram(scores, G_vals, alpha_vals, savepath: str):
         pass
 
     # Annotate regions
-    ax.text(0.19, 0.05, 'Multidomain', fontsize=7.5,
+    ax.text(0.22, 0.05, 'Low phase\ndominance', fontsize=7.5,
             color='white', ha='center', va='bottom',
             bbox=dict(boxstyle='square,pad=0.1', facecolor='none',
                       edgecolor='none'))

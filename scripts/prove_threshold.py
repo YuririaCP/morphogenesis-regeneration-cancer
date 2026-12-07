@@ -101,10 +101,11 @@ for i, alpha in enumerate(alpha_vals):
 
 fig, ax = plt.subplots(figsize=(5.5, 4.5))
 # Shade regions
-cmap = plt.cm.RdYlGn
-im = ax.pcolormesh(G_vals, alpha_vals, n_eq,
-                   cmap=cmap, vmin=1, vmax=3, shading="auto")
-plt.colorbar(im, ax=ax, label="Number of stable equilibria")
+from matplotlib.colors import ListedColormap, BoundaryNorm
+cmap = ListedColormap(["#4daf4a", "#d6604d"])          # 1 stable equilibrium: green; 2: red
+norm = BoundaryNorm([0.5, 1.5, 2.5], cmap.N)
+im = ax.pcolormesh(G_vals, alpha_vals, n_eq, cmap=cmap, norm=norm, shading="auto")
+cb = plt.colorbar(im, ax=ax, ticks=[1, 2], label="Number of stable equilibria")
 
 # Analytic phase boundary  G + alpha = alpha_c*
 G_line = np.linspace(0, alpha_c_star, 200)
@@ -117,7 +118,7 @@ ax.axvline(alpha_c_star, color="gray", ls=":", lw=1, alpha=0.5)
 ax.set_xlabel(r"Gap-junction conductance $G$", fontsize=12)
 ax.set_ylabel(r"Error-correction strength $\alpha$", fontsize=12)
 ax.set_title(
-    r"Monostable ($n_{\rm eq}=1$, green) vs. bistable ($n_{\rm eq}>1$, red)",
+    r"Monostable ($n_{\rm eq}=1$, green) vs. bistable ($n_{\rm eq}=2$, red)",
     fontsize=10)
 ax.legend(fontsize=9)
 ax.text(0.55, 0.05, r"$\alpha_c^*=0.5625$", fontsize=9,
