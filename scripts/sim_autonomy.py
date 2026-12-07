@@ -83,8 +83,14 @@ O7 = configs[7]['OMEGA']; n7 = len(O7); L7 = np.zeros((n7, n7))
 for (i, j) in configs[7]['internal_edges']:
     a_, b_ = O7.index(i), O7.index(j)
     L7[a_, a_] += G_INT; L7[b_, b_] += G_INT; L7[a_, b_] -= G_INT; L7[b_, a_] -= G_INT
-eig_J = fprime(1.477) + p.alpha + np.linalg.eigvalsh(L7)
-print("Panel B eigenvalues:", np.round(eig_J, 3))
+# alternative equilibrium of the decoupled block (G_boundary = 0): f(V) + alpha (V - phi) + L7 V = 0, solved by Newton
+fcub = lambda V: p.a_bist * (V - p.V_0) * (V - p.V_plus) * (V - p.V_minus)
+phi7 = phi(m_ref[O7]); V_alt = np.full(n7, 1.3)
+for _ in range(100):
+    V_alt = V_alt - np.linalg.solve(np.diag(fprime(V_alt) + p.alpha) + L7, fcub(V_alt) + p.alpha * (V_alt - phi7) + L7 @ V_alt)
+assert np.max(np.abs(fcub(V_alt) + p.alpha * (V_alt - phi7) + L7 @ V_alt)) < 1e-10 and np.all(V_alt > 0)
+eig_J = np.linalg.eigvalsh(np.diag(fprime(V_alt) + p.alpha) + L7)
+print("Panel B: V_alt in Omega = %.3f-%.3f; Hessian eigenvalues:" % (V_alt.min(), V_alt.max()), np.round(eig_J, 3))
 
 # Panels C, D: adaptive dynamics, matched initial conductance, both orientations
 conditions = {
@@ -132,6 +138,7 @@ axD = fig.add_subplot(gs[1, 1])
 for k, c in conditions.items(): axD.plot(logs[k]['t'], logs[k]['phi_mean'], '-', color=c['color'], lw=1.8, label=c['label'])
 axD.axhline(p.V_plus, color='grey', ls=':', lw=0.8); axD.axhline(p.V_minus, color='grey', ls=':', lw=0.8)
 axD.set_xlabel('time'); axD.set_ylabel(r'$\overline{\varphi(m_i)}$ over $\Omega$'); axD.set_title('(D) Memory re-consolidation', fontsize=10.5); axD.legend(fontsize=8.5)
-os.makedirs(os.path.join(HERE, 'figs'), exist_ok=True)
-out = os.path.join(HERE, 'figs', 'fig_autonomy_quick.pdf' if QUICK else 'fig_autonomy.pdf')
+FIGDIR = os.path.join(HERE, 'figs') if QUICK else os.path.join(HERE, '..', 'figs')   # quick runs never overwrite the final figures
+os.makedirs(FIGDIR, exist_ok=True)
+out = os.path.join(FIGDIR, 'fig_autonomy_quick.pdf' if QUICK else 'fig_autonomy.pdf')
 fig.savefig(out, dpi=180, bbox_inches='tight'); print("saved", out)

@@ -42,7 +42,7 @@ for r in sorted([r for r in R if r["task"] == "B1b"], key=lambda r: r["seed"]):
             cells.append(f"{size} & {'persists' if x['still_inverted'] else 'recovers'} & ${x['phi0']:+.2f}\\to{x['phi1']:+.2f}$")
     rows.append(f"{r['seed']} & " + " & ".join(cells) + r" \\")
 open(os.path.join(HERE, "supp_tab_b1b.tex"), "w").write(
-    "\\begin{tabular}{rrlcrlc}\n\\toprule\n & \\multicolumn{3}{c}{$V_-\\to V_+$ (hyperpolarised host)} & \\multicolumn{3}{c}{$V_+\\to V_-$ (depolarised host)} \\\\\n"
+    "\\begin{tabular}{rrlcrlc}\n\\toprule\n & \\multicolumn{3}{c}{$V_-\\to V_+$ (hyperpolarized host)} & \\multicolumn{3}{c}{$V_+\\to V_-$ (depolarized host)} \\\\\n"
     "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\nSeed & host size & outcome & $\\overline{\\varphi(m)}$ & host size & outcome & $\\overline{\\varphi(m)}$ \\\\\n\\midrule\n"
     + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 

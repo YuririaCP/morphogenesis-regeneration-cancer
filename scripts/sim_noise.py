@@ -181,6 +181,7 @@ if __name__ == "__main__":
     axC.text(0.02, 0.0065, r'barrier reachable at $\sigma=0.05$', fontsize=7, color='steelblue')
     axC.set_xlabel(r'uniform coupling $\bar G$'); axC.set_ylabel(r'effective barrier $\Delta U$')
     axC.set_title('(C) Barrier vanishes at the saddle-node', fontsize=9.5); axC.legend(fontsize=7, loc='upper right')
-    os.makedirs(os.path.join(HERE, 'figs'), exist_ok=True)
-    out = os.path.join(HERE, 'figs', 'fig_noise_robustness_quick.pdf' if QUICK else 'fig_noise_robustness.pdf')
+    FIGDIR = os.path.join(HERE, 'figs') if QUICK else os.path.join(HERE, '..', 'figs')   # quick runs never overwrite the final figures
+    os.makedirs(FIGDIR, exist_ok=True)
+    out = os.path.join(FIGDIR, 'fig_noise_robustness_quick.pdf' if QUICK else 'fig_noise_robustness.pdf')
     fig.savefig(out, dpi=180, bbox_inches='tight'); print(f"saved {out}  [{time.time()-t0:.0f}s]")

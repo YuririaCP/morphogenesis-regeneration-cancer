@@ -116,6 +116,7 @@ if __name__ == "__main__":
                           Line2D([], [], color='k', lw=1.4, label='single-cell prediction'),
                           Line2D([], [], color='k', ls='--', lw=1.1, label=r'$\alpha+2\bar G=\alpha_c^*$'),
                           Line2D([], [], color='k', ls=':', lw=1.1, label=r'$\alpha+\bar G=\alpha_c^*$')], fontsize=6, loc='upper right')
-    os.makedirs(os.path.join(HERE, 'figs'), exist_ok=True)
-    out = os.path.join(HERE, 'figs', 'fig_regimes_quick.pdf' if QUICK else 'fig_regimes.pdf')
+    FIGDIR = os.path.join(HERE, 'figs') if QUICK else os.path.join(HERE, '..', 'figs')   # quick runs never overwrite the final figures
+    os.makedirs(FIGDIR, exist_ok=True)
+    out = os.path.join(FIGDIR, 'fig_regimes_quick.pdf' if QUICK else 'fig_regimes.pdf')
     fig.savefig(out, dpi=180, bbox_inches='tight'); print("saved", out)

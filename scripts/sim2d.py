@@ -331,18 +331,19 @@ for row, lbl in enumerate(["(A) Target\nconvergence", "(B) Pattern\nrecovery", "
     fig.text(0.01, 0.82 - row*0.31, lbl, fontsize=7.5, fontweight="bold", va="center", rotation=0)
 
 import os
-out = os.path.join(os.path.dirname(__file__), "figs", "fig_2d_simulation.pdf")
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figs", "fig_2d_simulation.pdf")
 os.makedirs(os.path.dirname(out), exist_ok=True)
 fig.savefig(out, dpi=180, bbox_inches="tight")
 print(f"Saved → {out}")
 
 # ── Lyapunov trajectory plot ─────────────────────────────────────────────────
-def H_val(y):
+def H_val(y, al=None):
     """H_ID(V; G) for one snapshot: sum U + (alpha/2) sum (V - phi(IDENT))^2 + (1/2) V^T L_G V."""
     V = y[:NC]; G = y[NC:NC+NPAIRS]; m = y[NC+NPAIRS:]
     U = a * V**4 / 4 - a * L**2 * V**2 / 2          # U(V) s.t. U'=f
     phi_i = target_phi(IDENT)
-    H = np.sum(U) + (alpha/2)*np.sum((V - phi_i)**2)
+    al = alpha if al is None else al
+    H = np.sum(U) + (al/2)*np.sum((V - phi_i)**2)
     # gap-junction (Laplacian) term
     H += 0.5 * np.sum(G * (V[PI] - V[PJ])**2)
     return H
@@ -374,8 +375,8 @@ axes[1].legend()
 # C: H across both phases
 tC_all = np.concatenate([tC1, tC2])
 Hvals_C = np.array(
-    [H_val(solC1.y[:, k]) for k in range(len(tC1))] +
-    [H_val(solC2.y[:, k]) for k in range(len(tC2))]
+    [H_val(solC1.y[:, k], alpha_cancer) for k in range(len(tC1))] +
+    [H_val(solC2.y[:, k], alpha_cancer) for k in range(len(tC2))]
 )
 axes[2].plot(tC_all, Hvals_C, color="tomato", lw=1.5)
 axes[2].axvline(200, color="navy", ls="--", lw=1, label="G loss")
@@ -384,7 +385,7 @@ axes[2].set_title(r"(C) Cancer-like autonomy")
 axes[2].legend()
 
 fig2.tight_layout()
-out2 = os.path.join(os.path.dirname(__file__), "figs", "fig_2d_lyapunov.pdf")
+out2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figs", "fig_2d_lyapunov.pdf")
 fig2.savefig(out2, dpi=180, bbox_inches="tight")
 print(f"Saved → {out2}")
 print("Done.")

@@ -1,0 +1,105 @@
+{
+ "n_runs": 120,
+ "static_vs_frozen_agree": 113,
+ "disagreements": [
+  [
+   4,
+   3.0,
+   0.996,
+   "recovered"
+  ],
+  [
+   15,
+   3.0,
+   0.996,
+   "recovered"
+  ],
+  [
+   13,
+   4.0,
+   1.345,
+   "mixed"
+  ],
+  [
+   13,
+   4.0,
+   1.049,
+   "persists"
+  ],
+  [
+   13,
+   1000000000.0,
+   2.577,
+   "mixed"
+  ],
+  [
+   13,
+   1000000000.0,
+   1.637,
+   "mixed"
+  ],
+  [
+   13,
+   1000000000.0,
+   1.058,
+   "persists"
+  ]
+ ],
+ "frozen_recovers_full_persists": 17,
+ "frozen_recovers_full_persists_ratio_range": [
+  0.996,
+  1.101
+ ],
+ "reverse_cases": [
+  [
+   13,
+   4.0,
+   "recovered",
+   "mixed"
+  ],
+  [
+   13,
+   1000000000.0,
+   "recovered",
+   "mixed"
+  ]
+ ],
+ "highest_ratio_persisting": 1.101,
+ "lowest_ratio_recovering": 1.058,
+ "full_not_recovered_with_ratio_at_least_1p29": [
+  [
+   13,
+   1000000000.0,
+   1.637,
+   "mixed"
+  ]
+ ],
+ "by_bound_near_threshold": {
+  "Gmax=1.5 D=40": {
+   "ratio": "1.074-1.076",
+   "full": {
+    "persists": 6
+   }
+  },
+  "Gmax=2 D=50": {
+   "ratio": "1.101-1.101",
+   "full": {
+    "recovered": 5,
+    "persists": 1
+   }
+  },
+  "Gmax=4 D=80": {
+   "ratio": "1.049-1.049",
+   "full": {
+    "persists": 6
+   }
+  },
+  "Gmax=1e+09 D=140": {
+   "ratio": "1.057-1.059",
+   "full": {
+    "persists": 4,
+    "recovered": 2
+   }
+  }
+ }
+}

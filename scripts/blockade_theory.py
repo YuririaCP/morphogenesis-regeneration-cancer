@@ -44,6 +44,16 @@ def beta_crit_meanfield(Vbar):
     return brentq(lambda b: b * Vbar - 2 / (3 * np.sqrt(3 * a)) * (9 * a / 4 - b) ** 1.5, 1e-9, 9 * a / 4)
 
 
+def g_crit_closed(phi_b, V_out=1.47):
+    """Closed form: the three-cell block is reduced to its coherent mode, with beta = alpha + 2g/3 and
+    beta*Vbar = alpha*phi_b + (2g/3)*V_out (Corollary 1 of the main text); g_c is the root of the saddle-node condition."""
+    from scipy.optimize import brentq
+    def h(g):
+        b = alpha + 2 * g / 3
+        return alpha * phi_b + (2 * g / 3) * V_out - 2 / (3 * np.sqrt(3 * a)) * max(9 * a / 4 - b, 0.0) ** 1.5
+    return brentq(h, 0.0, 3.3)
+
+
 if __name__ == "__main__":
     for G_dom in (2.0, 15.0):
         for phi_b in (1.07, 0.8, 0.5, 0.2, 0.0, -0.3):

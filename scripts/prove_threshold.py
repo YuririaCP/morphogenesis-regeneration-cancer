@@ -168,49 +168,7 @@ plt.savefig("figs/fig_bifurcation.pdf", dpi=200)
 print("Saved: figs/fig_bifurcation.pdf")
 
 
-# ─── 4. Verify G_c = alpha_c* - alpha matches simulated phase diagram ───────
-# Load phase diagram data by re-running the model at selected points
-try:
-    from bioelectric_model import ModelParameters, BioelectricNetwork
-    from minimal_model import run_morphogenesis_1d
-
-    G_test  = np.array([0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75])
-    a_test  = np.array([0.10, 0.20, 0.30, 0.40, 0.50, 0.60])
-    coherence = np.full((len(a_test), len(G_test)), np.nan)
-
-    for i, alph in enumerate(a_test):
-        for j, G in enumerate(G_test):
-            params = ModelParameters(N=30, G_init=G, alpha=alph,
-                                     tau_m=80, kappa=0.1)
-            net = BioelectricNetwork(params)
-            net.run(T=80.0)
-            V = net.V[net.n == 1]
-            n_plus = np.sum(V > 0)
-            n_occ  = len(V)
-            coherence[i, j] = max(n_plus, n_occ - n_plus) / n_occ if n_occ else 0.5
-
-    fig3, ax3 = plt.subplots(figsize=(5.5, 4.5))
-    cs = ax3.contourf(G_test, a_test, coherence, levels=20,
-                      cmap="RdYlGn", vmin=0.5, vmax=1.0)
-    plt.colorbar(cs, ax=ax3, label="Coherence score $\\mathcal{C}$")
-    ax3.contour(G_test, a_test, coherence, levels=[0.75],
-                colors=["black"], linestyles=["--"], linewidths=[2])
-
-    # Overlay analytic boundary
-    G_line2 = np.linspace(0, alpha_c_star, 200)
-    ax3.plot(G_line2, alpha_c_star - G_line2, "w-", lw=2.5,
-             label=r"$G+\alpha=\alpha_c^*$ (analytic)")
-    ax3.legend(fontsize=9)
-    ax3.set_xlabel(r"$\bar G$", fontsize=12)
-    ax3.set_ylabel(r"$\alpha$", fontsize=12)
-    ax3.set_title("Phase diagram: theory vs simulation", fontsize=10)
-    plt.tight_layout()
-    plt.savefig("figs/fig_phase_overlay.pdf", dpi=200)
-    print("Saved: figs/fig_phase_overlay.pdf")
-
-except Exception as e:
-    print(f"Phase diagram overlay skipped ({e}); "
-          "run after confirming model imports.")
+# (The phase-dominance overlay of Fig. S4 is produced by minimal_model.py, not here.)
 
 
 print("\n══ Summary ══")
